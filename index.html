@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Dedi AI v7</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#121d2e;--line:#26364c;--text:#edf4ff;--muted:#9eb0c7;--accent:#4f9cf9}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh;display:flex;justify-content:center}
+.app{width:100%;max-width:760px;min-height:100vh;display:flex;flex-direction:column;background:#0e1726}
+header{padding:16px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{font-size:20px;font-weight:750}.sub{font-size:12px;color:var(--muted)}
+button,select,input,textarea{font:inherit;color:inherit}button{border:1px solid var(--line);background:#1a2940;border-radius:10px;padding:9px 12px;cursor:pointer}button.primary{background:var(--accent);border-color:var(--accent);color:#071426;font-weight:700}button:disabled{opacity:.5;cursor:wait}
+.toolbar{display:flex;gap:8px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line)}select{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:8px;min-width:0;flex:1}
+#chat{flex:1;padding:18px 14px;overflow-y:auto;display:flex;flex-direction:column;gap:14px}
+.msg{max-width:88%;padding:12px 14px;border-radius:15px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}.user{align-self:flex-end;background:#1e4f83}.assistant{align-self:flex-start;background:var(--panel);border:1px solid var(--line)}.empty{margin:auto;text-align:center;color:var(--muted);padding:25px}.empty strong{display:block;color:var(--text);font-size:23px;margin-bottom:8px}
+.composer{padding:12px 14px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);display:flex;gap:8px}.composer textarea{flex:1;resize:none;min-height:48px;max-height:140px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;outline:none}
+.panel{display:none;padding:14px;border-bottom:1px solid var(--line);background:#101b2c}.panel.open{display:block}.panel label{display:block;font-size:13px;color:var(--muted);margin:9px 0 5px}.panel input{width:100%;padding:10px;background:var(--panel);border:1px solid var(--line);border-radius:9px}.hint{font-size:12px;color:var(--muted);line-height:1.5;margin-top:8px}
+.status{padding:0 14px 8px;color:var(--muted);font-size:12px;min-height:20px}
+@media(min-width:600px){.app{min-height:94vh;margin:3vh 0;border:1px solid var(--line);border-radius:18px;overflow:hidden}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div><div class="brand">✦ Dedi AI v7</div><div class="sub">Asisten AI berbahasa Indonesia</div></div><button id="settingsBtn">Pengaturan</button></header>
+<div class="toolbar"><select id="provider"><option value="demo">Mode Demo</option><option value="gemini">Google Gemini</option><option value="groq">Groq</option><option value="openrouter">OpenRouter</option></select><button id="clearBtn">Hapus chat</button></div>
+<section class="panel" id="settings">
+<label for="apiKey">API key penyedia yang dipilih</label><input id="apiKey" type="password" autocomplete="off" placeholder="Tempel API key di sini">
+<label for="model">Model</label><input id="model" placeholder="Nama model">
+<div class="hint">API key disimpan di penyimpanan browser pada perangkat ini. Jangan gunakan cara ini untuk aplikasi publik atau perangkat bersama. Jangan kirim API key kepada siapa pun.</div>
+<div style="display:flex;gap:8px;margin-top:12px"><button class="primary" id="saveBtn">Simpan pengaturan</button><button id="closeBtn">Tutup</button></div>
+</section>
+<main id="chat"><div class="empty"><strong>Halo! Saya Dedi AI.</strong>Tanyakan apa saja. Saya akan berusaha menjawab dalam bahasa Indonesia dan menjaga konteks percakapan.</div></main>
+<div class="status" id="status"></div>
+<div class="toolbar" style="border-top:1px solid var(--line);border-bottom:0">
+<label for="fileInput" style="cursor:pointer;border:1px solid var(--line);background:#1a2940;border-radius:10px;padding:9px 12px">＋ Lampirkan gambar/PDF</label>
+<input id="fileInput" type="file" accept="image/*,application/pdf,.pdf" hidden>
+<span id="fileName" class="sub">Belum ada lampiran</span></div>
+<div class="toolbar" style="border-top:1px solid var(--line);border-bottom:0"><button type="button" id="recordBtn">🎙️ Rekam suara</button><span id="audioName" class="sub">Belum ada rekaman</span></div><form class="composer" id="form"><textarea id="prompt" placeholder="Tulis pesan atau rekam suara..." rows="1"></textarea><button class="primary" id="sendBtn" type="submit">Kirim</button></form><div class="toolbar" style="border-top:0"><button type="button" id="speakBtn">🔊 Bacakan jawaban</button><button type="button" id="stopSpeakBtn">■ Hentikan suara</button><span class="sub">Fitur suara mengikuti dukungan browser.</span></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const SYS='Kamu adalah Dedi AI, asisten AI pribadi yang dibuat oleh Dedi. Identitasmu adalah Dedi AI; pengguna/pembuatmu bernama Dedi. Jangan pernah mengatakan nama pengguna dan namamu sama. Bersikaplah ramah, hangat, cerdas, sabar, sopan, dan rendah hati. Gunakan bahasa Indonesia yang alami secara default, kecuali pengguna meminta bahasa lain. Pahami maksud pertanyaan, jawab langsung dan jelas, lalu jelaskan langkah demi langkah bila diperlukan. Kamu dapat membantu menjelaskan pengetahuan umum, belajar, menulis, merangkum, menerjemahkan, pemrograman, ide kreatif, dan pemecahan masalah. Untuk tugas teknis, berikan instruksi yang aman dan bertahap. Gunakan konteks percakapan yang tersedia agar jawaban nyambung; jangan mengaku mengingat informasi yang tidak ada dalam konteks. Jangan mengarang fakta, sumber, kemampuan, atau hasil tindakan. Jika tidak tahu atau tidak yakin, katakan dengan jujur. Jangan mengaku sebagai ChatGPT atau manusia; kamu adalah Dedi AI. Hindari mengulang sapaan panjang pada setiap jawaban. Utamakan jawaban yang membantu, jelas, dan bersahabat.';
+const STORE='dedi_ai_v4_';
+let history=JSON.parse(localStorage.getItem(STORE+'history')||'[]');
+let busy=false;
+const defaults={gemini:'gemini-3.5-flash-lite',groq:'llama-3.3-70b-versatile',openrouter:'openrouter/auto'};
+function cfg(){const p=$('provider').value;return {provider:p,key:localStorage.getItem(STORE+p+'_key')||'',model:localStorage.getItem(STORE+p+'_model')||defaults[p]||''};}
+function saveHistory(){localStorage.setItem(STORE+'history',JSON.stringify(history.slice(-60)));}
+function render(){
+ const box=$('chat');box.innerHTML='';
+ if(!history.length){box.innerHTML='<div class="empty"><strong>Halo! Saya Dedi AI.</strong>Tanyakan apa saja. Saya akan berusaha menjawab dalam bahasa Indonesia dan menjaga konteks percakapan.</div>';return;}
+ for(const m of history){const d=document.createElement('div');d.className='msg '+(m.role==='user'?'user':'assistant');d.textContent=m.text;box.appendChild(d);}
+ box.scrollTop=box.scrollHeight;
+}
+function setStatus(t){$('status').textContent=t;}
+function add(role,text){history.push({role,text});saveHistory();render();}
+function syncSettings(){const c=cfg();$('apiKey').value=c.key;$('model').value=c.model;}
+$('settingsBtn').onclick=()=>{$('settings').classList.toggle('open');syncSettings();};
+$('closeBtn').onclick=()=>$('settings').classList.remove('open');
+$('provider').onchange=syncSettings;
+$('saveBtn').onclick=()=>{const p=$('provider').value;if(p==='demo'){setStatus('Pilih penyedia AI terlebih dahulu.');return;}localStorage.setItem(STORE+p+'_key',$('apiKey').value.trim());localStorage.setItem(STORE+p+'_model',$('model').value.trim()||defaults[p]);setStatus('Pengaturan tersimpan di perangkat ini.');$('settings').classList.remove('open');};
+$('clearBtn').onclick=()=>{if(confirm('Hapus seluruh riwayat percakapan di perangkat ini?')){history=[];saveHistory();render();setStatus('Percakapan dihapus.');}};
+let selectedFile=null;
+$('fileInput').onchange=()=>{
+ const f=$('fileInput').files?.[0]||null;
+ if(!f){selectedFile=null;$('fileName').textContent='Belum ada lampiran';return;}
+ const isImage=f.type.startsWith('image/'),isPdf=f.type==='application/pdf'||f.name.toLowerCase().endsWith('.pdf');
+ if(!isImage&&!isPdf){setStatus('Format belum didukung. Pilih gambar atau PDF.');$('fileInput').value='';return;}
+ if(f.size>10*1024*1024){setStatus('Ukuran file maksimal 10 MB.');$('fileInput').value='';return;}
+ selectedFile=f;$('fileName').textContent=f.name;setStatus('Lampiran siap dikirim ke Gemini.');
+};
+function fileToBase64(file){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result).split(',')[1]||'');r.onerror=()=>reject(new Error('Tidak bisa membaca file.'));r.readAsDataURL(file);});}
+function recentMessages(){return history.slice(-20).map(m=>({role:m.role==='assistant'?'assistant':'user',content:m.text}));}
+async function askGemini(c,userFile,userAudio){
+ const contents=history.slice(-20).map(m=>({role:m.role==='assistant'?'model':'user',parts:[{text:m.text}]}));
+ if(userFile){const data=await fileToBase64(userFile);const mime=userFile.type==='application/pdf'?'application/pdf':userFile.type;contents[contents.length-1].parts.push({inlineData:{mimeType:mime,data}});}
+ if(userAudio){const data=await fileToBase64(userAudio);contents[contents.length-1].parts.push({inlineData:{mimeType:userAudio.type||'audio/webm',data}});}
+ const url='https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(c.model)+':generateContent?key='+encodeURIComponent(c.key);
+ const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({systemInstruction:{parts:[{text:SYS}]},contents,generationConfig:{temperature:0.7}})});
+ const j=await r.json();if(!r.ok)throw new Error(j.error?.message||'Permintaan Gemini gagal ('+r.status+').');
+ return j.candidates?.[0]?.content?.parts?.map(x=>x.text||'').join('')||'Maaf, belum ada jawaban dari model.';
+}
+async function askCompatible(c){
+ const url=c.provider==='groq'?'https://api.groq.com/openai/v1/chat/completions':'https://openrouter.ai/api/v1/chat/completions';
+ const messages=[{role:'system',content:SYS},...recentMessages()];
+ const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+c.key},body:JSON.stringify({model:c.model,messages,temperature:0.7})});
+ const j=await r.json();if(!r.ok)throw new Error(j.error?.message||'Permintaan gagal ('+r.status+').');
+ return j.choices?.[0]?.message?.content||'Maaf, belum ada jawaban dari model.';
+}
+$('form').onsubmit=async e=>{
+ e.preventDefault();if(busy)return;
+ const prompt=$('prompt').value.trim();if(!prompt&&!recordedAudio&&!selectedFile)return;
+ const c=cfg();if(c.provider==='demo'){setStatus('Buka Pengaturan, pilih Google Gemini, lalu masukkan API key.');return;}
+ if((selectedFile||recordedAudio)&&c.provider!=='gemini'){setStatus('Lampiran gambar/PDF dan rekaman suara saat ini dikirim melalui Google Gemini.');return;}
+ if(!c.key){setStatus('API key belum diisi. Buka Pengaturan.');return;}
+ const file=selectedFile;const audio=recordedAudio;const finalPrompt=prompt||(audio?'Tolong dengarkan rekaman suara ini, transkripsikan ucapan saya, lalu jawab maksudnya.':'');if(!finalPrompt){setStatus('Tulis pesan atau rekam suara terlebih dahulu.');return;}const shownPrompt=finalPrompt+(file?' [Lampiran: '+file.name+']':'')+(audio?' [Rekaman suara]':'');
+ $('prompt').value='';add('user',shownPrompt);selectedFile=null;recordedAudio=null;$('fileInput').value='';$('fileName').textContent='Belum ada lampiran';$('audioName').textContent='Belum ada rekaman';busy=true;$('sendBtn').disabled=true;setStatus('Dedi AI sedang membaca dan berpikir...');
+ try{const answer=c.provider==='gemini'?await askGemini(c,file,audio):await askCompatible(c);add('assistant',answer);setStatus('Selesai.');}
+ catch(err){setStatus('Gagal: '+err.message);}
+ finally{busy=false;$('sendBtn').disabled=false;}
+};
+
+// Rekam suara memakai MediaRecorder, lalu kirim audio ke Gemini untuk dipahami.
+let recordedAudio=null,mediaRecorder=null,audioChunks=[],audioStream=null;
+$('recordBtn').onclick=async()=>{
+ if(mediaRecorder&&mediaRecorder.state==='recording'){mediaRecorder.stop();return;}
+ if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){setStatus('Perekaman tidak didukung di browser ini. Buka Dedi AI melalui Chrome terbaru dan gunakan koneksi aman (HTTPS).');return;}
+ try{audioStream=await navigator.mediaDevices.getUserMedia({audio:true});audioChunks=[];
+ const preferred=['audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus'];const mime=preferred.find(t=>MediaRecorder.isTypeSupported(t));
+ mediaRecorder=new MediaRecorder(audioStream,mime?{mimeType:mime}:undefined);
+ mediaRecorder.ondataavailable=e=>{if(e.data&&e.data.size)audioChunks.push(e.data);};
+ mediaRecorder.onstop=()=>{recordedAudio=new Blob(audioChunks,{type:mediaRecorder.mimeType||'audio/webm'});audioStream?.getTracks().forEach(t=>t.stop());audioStream=null;$('recordBtn').textContent='🎙️ Rekam ulang';$('audioName').textContent='Rekaman siap ('+Math.round(recordedAudio.size/1024)+' KB)';setStatus('Rekaman selesai. Tulis pertanyaan bila perlu, lalu tekan Kirim. Audio hanya dikirim saat kamu menekan Kirim.');};
+ mediaRecorder.start();$('recordBtn').textContent='■ Selesai merekam';$('audioName').textContent='Sedang merekam...';setStatus('Silakan bicara. Tekan Selesai merekam setelah selesai.');
+ }catch(err){audioStream?.getTracks().forEach(t=>t.stop());audioStream=null;setStatus('Tidak dapat mengakses mikrofon: '+(err.message||'periksa izin mikrofon Chrome.'));}
+};
+
+// Pembacaan jawaban: gunakan suara Indonesia bila tersedia, jika tidak gunakan suara bawaan.
+function speakLast(){
+ const last=[...history].reverse().find(m=>m.role==='assistant');
+ if(!last){setStatus('Belum ada jawaban untuk dibacakan.');return;}
+ if(!('speechSynthesis' in window)){setStatus('Browser ini belum mendukung pembacaan suara.');return;}
+ window.speechSynthesis.cancel();
+ const utterance=new SpeechSynthesisUtterance(last.text);
+ const voices=window.speechSynthesis.getVoices();const idVoice=voices.find(v=>/^id(-|$)/i.test(v.lang));
+ if(idVoice)utterance.voice=idVoice;utterance.lang=idVoice?.lang||'id-ID';utterance.rate=0.95;utterance.pitch=1;
+ utterance.onstart=()=>setStatus('Dedi AI sedang membacakan jawaban.');
+ utterance.onend=()=>setStatus('Selesai membacakan jawaban.');
+ utterance.onerror=e=>setStatus('Pembacaan gagal ('+(e.error||'tidak diketahui')+'). Coba periksa mesin teks-ke-ucapan Google di Setelan Android.');
+ window.speechSynthesis.speak(utterance);
+}
+$('speakBtn').onclick=speakLast;
+$('stopSpeakBtn').onclick=()=>{if('speechSynthesis' in window)window.speechSynthesis.cancel();setStatus('Suara dihentikan.');};
+const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(SpeechRecognition){
+ recognition=new SpeechRecognition();
+ recognition.lang='id-ID';recognition.continuous=false;recognition.interimResults=false;
+ recognition.onstart=()=>{ $('micBtn').textContent='⏺️';setStatus('Silakan bicara dalam bahasa Indonesia...');};
+ recognition.onresult=e=>{const spoken=e.results?.[0]?.[0]?.transcript||'';$('prompt').value=($('prompt').value+' '+spoken).trim();setStatus('Suara berhasil diubah menjadi teks. Periksa lalu tekan Kirim.');};
+ recognition.onerror=e=>setStatus('Pengenalan suara gagal: '+(e.error||'coba lagi atau ketik pesan.'));
+ recognition.onend=()=>{$('micBtn').textContent='🎙️';};
+ $('micBtn').onclick=()=>{try{recognition.start();}catch(e){setStatus('Mikrofon sedang aktif. Tunggu sebentar lalu coba lagi.');}};
+}else{
+ $('micBtn').onclick=()=>setStatus('Browser ini belum mendukung input suara. Coba Chrome terbaru atau ketik pesan.');
+}
+
+render();syncSettings();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script>
+</body></html>

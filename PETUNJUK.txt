@@ -1,0 +1,12 @@
+DEDI AI v7 - PAKET ANDROID
+
+1. Ekstrak folder Dedi_AI_v7.
+2. Buka index.html menggunakan Chrome.
+3. Pilih Google Gemini di bagian atas.
+4. Buka Pengaturan, masukkan API key Gemini, lalu simpan.
+5. Untuk mengirim suara: tekan Rekam suara, izinkan mikrofon, bicara, lalu tekan Selesai merekam. Tulis pertanyaan bila perlu, kemudian tekan Kirim.
+6. Rekaman suara dan lampiran gambar/PDF dikirim ke Gemini hanya setelah tombol Kirim ditekan.
+7. Fitur rekam suara memerlukan browser yang mendukung MediaRecorder dan izin mikrofon; paling andal melalui HTTPS. Membuka file lokal mungkin dibatasi oleh perangkat/browser.
+8. Fitur Bacakan jawaban menggunakan mesin teks-ke-ucapan Android/browser. Jika gagal, periksa mesin Teks-ke-ucapan di Setelan Android.
+
+CATATAN KEAMANAN: API key disimpan di penyimpanan browser pada perangkat. Gunakan hanya untuk pemakaian pribadi di perangkat sendiri. Jangan membagikan folder/profil browser yang berisi API key. Kuota dan dukungan model mengikuti penyedia AI.
