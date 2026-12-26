@@ -1,4 +1,4 @@
-DEDI AI V10.1 - PERBAIKAN KUOTA DAN PILIHAN SUARA
+DEDI AI V10.2 - PERBAIKAN KUOTA DAN PILIHAN SUARA
 
 Fitur utama tetap: chat AI, riwayat lokal, lampiran gambar/PDF (Gemini), kamera, rekaman dan percakapan suara otomatis, pembacaan jawaban, salin/bagikan, memori lokal opsional, dan pencarian internet Gemini.
 
@@ -13,3 +13,5 @@ PENTING: Error "You exceeded your current quota" berasal dari batas penggunaan/b
 Cara pasang: unggah seluruh isi folder ini ke repositori GitHub Pages Dedi AI, menggantikan file versi lama. Setelah deploy, buka situs HTTPS lalu refresh kuat / hapus cache situs bila masih menampilkan versi lama.
 
 API key disimpan di browser perangkat ini. Jangan bagikan key dan jangan gunakan pola ini untuk aplikasi publik dengan banyak pengguna; aplikasi publik memerlukan backend aman. Riwayat dan memori disimpan lokal pada perangkat.
+
+Pembaruan tampilan V10.2: tombol kamera dihilangkan; lampiran gambar/PDF tetap tersedia melalui tombol +. Label “Rekam ulang” dihilangkan dan tombol kembali menampilkan ikon mikrofon.
