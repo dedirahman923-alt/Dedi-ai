@@ -1,12 +1,15 @@
-DEDI AI v7 - PAKET ANDROID
+DEDI AI V10.1 - PERBAIKAN KUOTA DAN PILIHAN SUARA
 
-1. Ekstrak folder Dedi_AI_v7.
-2. Buka index.html menggunakan Chrome.
-3. Pilih Google Gemini di bagian atas.
-4. Buka Pengaturan, masukkan API key Gemini, lalu simpan.
-5. Untuk mengirim suara: tekan Rekam suara, izinkan mikrofon, bicara, lalu tekan Selesai merekam. Tulis pertanyaan bila perlu, kemudian tekan Kirim.
-6. Rekaman suara dan lampiran gambar/PDF dikirim ke Gemini hanya setelah tombol Kirim ditekan.
-7. Fitur rekam suara memerlukan browser yang mendukung MediaRecorder dan izin mikrofon; paling andal melalui HTTPS. Membuka file lokal mungkin dibatasi oleh perangkat/browser.
-8. Fitur Bacakan jawaban menggunakan mesin teks-ke-ucapan Android/browser. Jika gagal, periksa mesin Teks-ke-ucapan di Setelan Android.
+Fitur utama tetap: chat AI, riwayat lokal, lampiran gambar/PDF (Gemini), kamera, rekaman dan percakapan suara otomatis, pembacaan jawaban, salin/bagikan, memori lokal opsional, dan pencarian internet Gemini.
 
-CATATAN KEAMANAN: API key disimpan di penyimpanan browser pada perangkat. Gunakan hanya untuk pemakaian pribadi di perangkat sendiri. Jangan membagikan folder/profil browser yang berisi API key. Kuota dan dukungan model mengikuti penyedia AI.
+Perbaikan V10.1:
+- Pesan error Gemini 429/kuota kini dijelaskan dan diarahkan ke halaman Usage/Rate Limits Google.
+- Ditambahkan pilihan suara pembaca dari suara Bahasa Indonesia yang tersedia di Android/Chrome.
+- Model default Gemini: gemini-3.5-flash-lite.
+- Cache PWA diperbarui agar versi baru tidak tertahan cache lama.
+
+PENTING: Error "You exceeded your current quota" berasal dari batas penggunaan/billing/proyek API Google, bukan bisa dihilangkan hanya dengan mengubah kode. Periksa https://aistudio.google.com/usage dan https://ai.google.dev/gemini-api/docs/rate-limits.
+
+Cara pasang: unggah seluruh isi folder ini ke repositori GitHub Pages Dedi AI, menggantikan file versi lama. Setelah deploy, buka situs HTTPS lalu refresh kuat / hapus cache situs bila masih menampilkan versi lama.
+
+API key disimpan di browser perangkat ini. Jangan bagikan key dan jangan gunakan pola ini untuk aplikasi publik dengan banyak pengguna; aplikasi publik memerlukan backend aman. Riwayat dan memori disimpan lokal pada perangkat.
